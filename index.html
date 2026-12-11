@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101b38">
+  <title>Atom Run — Stage 8 Chemistry</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2218%22 fill=%22%23131f40%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%224%22 fill=%22%2378f3ce%22/%3E%3Cellipse cx=%2232%22 cy=%2232%22 rx=%2222%22 ry=%229%22 fill=%22none%22 stroke=%22%2378f3ce%22 stroke-width=%223%22/%3E%3Cellipse cx=%2232%22 cy=%2232%22 rx=%2222%22 ry=%229%22 fill=%22none%22 stroke=%22%23ffd86e%22 stroke-width=%223%22 transform=%22rotate(60 32 32)%22/%3E%3Cellipse cx=%2232%22 cy=%2232%22 rx=%2222%22 ry=%229%22 fill=%22none%22 stroke=%22%23ff83b7%22 stroke-width=%223%22 transform=%22rotate(120 32 32)%22/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f5f7ff;
+      --muted: #9da9c9;
+      --panel: rgba(22, 34, 67, .88);
+      --line: rgba(173, 194, 255, .16);
+      --mint: #78f3ce;
+      --yellow: #ffd86e;
+      --pink: #ff83b7;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(80, 107, 193, .42), transparent 49%),
+        radial-gradient(circle at 8% 52%, rgba(30, 103, 116, .14), transparent 28%),
+        #0b1229;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    button { font: inherit; }
+    .page { width: min(1120px, calc(100% - 36px)); margin: 0 auto; padding: 22px 0 34px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 23px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      display: grid; width: 43px; height: 43px; place-items: center; border: 1px solid rgba(120,243,206,.4);
+      border-radius: 14px; background: linear-gradient(145deg, rgba(120,243,206,.23), rgba(91,127,255,.2));
+      color: var(--mint); font-size: 23px; box-shadow: 0 0 28px rgba(120,243,206,.12);
+    }
+    .brand-name { font-size: 15px; font-weight: 900; letter-spacing: .15em; }
+    .brand-sub { margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .16em; }
+    .stage-pill { padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: rgba(26,38,73,.7); color: #dce5ff; font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+    .stage-pill span { color: var(--yellow); }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 19px; }
+    .eyebrow { margin: 0 0 7px; color: var(--mint); font-size: 11px; font-weight: 900; letter-spacing: .19em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(29px, 5vw, 48px); line-height: 1.04; letter-spacing: -.055em; }
+    h1 span { color: var(--mint); }
+    .intro-copy { max-width: 430px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .game-card { overflow: hidden; border: 1px solid rgba(166,188,255,.19); border-radius: 23px; background: linear-gradient(145deg, rgba(23,37,75,.94), rgba(13,22,47,.97)); box-shadow: 0 28px 80px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.04); }
+    .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 15px 18px 13px; }
+    .stat { min-width: 0; padding: 8px 12px; border: 1px solid rgba(173,194,255,.1); border-radius: 13px; background: rgba(8,16,38,.44); }
+    .stat-label { color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .stat-value { display: flex; align-items: baseline; gap: 6px; margin-top: 3px; font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .stat-value small { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .molecule-value { color: var(--mint); }
+    .hearts { color: #ff89ac; letter-spacing: .1em; }
+    .progress-wrap { display: flex; align-items: center; gap: 11px; padding: 0 20px 14px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .progress-track { height: 5px; flex: 1; overflow: hidden; border-radius: 8px; background: rgba(255,255,255,.1); }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #70e8c5, #b0f58a); box-shadow: 0 0 15px rgba(120,243,206,.55); transition: width .15s linear; }
+    .arena { position: relative; overflow: hidden; background: #101b38; }
+    canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 430; touch-action: none; }
+    .overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: linear-gradient(90deg, rgba(8,15,34,.72), rgba(8,15,34,.3), rgba(8,15,34,.67)); text-align: center; }
+    .overlay[hidden] { display: none; }
+    .overlay-card { width: min(390px, 100%); padding: 24px; border: 1px solid rgba(199,216,255,.2); border-radius: 20px; background: rgba(15,26,56,.89); box-shadow: 0 18px 50px rgba(0,0,0,.32); backdrop-filter: blur(12px); }
+    .overlay-icon { margin-bottom: 3px; font-size: 38px; }
+    .overlay h2 { margin: 0 0 7px; font-size: 25px; letter-spacing: -.04em; }
+    .overlay p { margin: 0 auto 17px; color: #b4bfd9; font-size: 12px; line-height: 1.6; }
+    .primary-btn { min-height: 45px; padding: 0 20px; border: 0; border-radius: 12px; background: linear-gradient(100deg, #76efca, #a2f28f); color: #10223a; cursor: pointer; font-size: 13px; font-weight: 950; box-shadow: 0 7px 24px rgba(120,243,206,.18); transition: transform .18s, filter .18s; }
+    .primary-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .primary-btn:focus-visible, .character:focus-visible, .control-btn:focus-visible, .sound-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .game-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 17px; border-top: 1px solid rgba(173,194,255,.11); }
+    .chem-fact { min-width: 0; color: #d8e2fa; font-size: 12px; }
+    .chem-fact strong { margin-right: 7px; color: var(--yellow); font-size: 9px; letter-spacing: .13em; }
+    .sound-btn { flex: 0 0 auto; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: rgba(9,17,40,.6); color: #dce5ff; cursor: pointer; font-size: 11px; font-weight: 800; }
+    .below { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; margin-top: 15px; }
+    .support-card { padding: 15px 17px; border: 1px solid var(--line); border-radius: 16px; background: rgba(19,30,61,.64); }
+    .support-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .support-head h2 { margin: 0; font-size: 13px; }
+    .support-head span { color: var(--muted); font-size: 10px; }
+    .character-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .character { display: flex; align-items: center; gap: 7px; padding: 7px 10px 7px 7px; border: 1px solid rgba(173,194,255,.14); border-radius: 12px; background: rgba(8,16,38,.42); color: #dce5ff; cursor: pointer; font-size: 11px; font-weight: 800; transition: .18s; }
+    .character:hover { border-color: rgba(120,243,206,.6); transform: translateY(-1px); }
+    .character[aria-pressed="true"] { border-color: var(--mint); background: rgba(120,243,206,.12); color: var(--mint); box-shadow: inset 0 0 0 1px rgba(120,243,206,.16); }
+    .avatar { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 9px; background: rgba(255,255,255,.09); font-size: 18px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; }
+    .control-btn { display: flex; align-items: center; gap: 7px; padding: 8px 9px; border: 1px solid rgba(173,194,255,.13); border-radius: 10px; background: rgba(8,16,38,.42); color: #c9d4f1; font-size: 10px; font-weight: 700; }
+    kbd { min-width: 22px; padding: 3px 5px; border: 1px solid rgba(193,208,255,.22); border-radius: 5px; background: rgba(255,255,255,.06); color: #fff; font-family: inherit; font-size: 9px; text-align: center; }
+    .mobile-controls { display: none; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 11px; }
+    .mobile-controls button { min-height: 43px; border: 1px solid var(--line); border-radius: 11px; background: rgba(20,33,66,.9); color: #e8edff; cursor: pointer; font-weight: 850; }
+    .mobile-controls button:active { background: rgba(120,243,206,.2); }
+    @media (max-width: 720px) {
+      .page { width: min(100% - 24px, 580px); padding-top: 14px; }
+      .intro { align-items: start; flex-direction: column; gap: 8px; }
+      .intro-copy { max-width: 570px; }
+      .hud { gap: 6px; padding: 10px 10px 9px; }
+      .stat { padding: 7px 8px; }
+      .stat-label { font-size: 8px; letter-spacing: .08em; }
+      .stat-value { font-size: 17px; }
+      .progress-wrap { padding: 0 12px 10px; }
+      .overlay-card { padding: 16px; }
+      .overlay-icon { font-size: 28px; }
+      .overlay h2 { font-size: 21px; }
+      .overlay p { margin-bottom: 11px; font-size: 11px; }
+      .primary-btn { min-height: 39px; }
+      .below { grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+      .support-card { padding: 12px; }
+      .mobile-controls { display: grid; }
+      .game-footer { align-items: flex-start; }
+      .chem-fact { font-size: 10px; line-height: 1.5; }
+      .stage-pill { font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⚛</div>
+        <div><div class="brand-name">ATOM RUN</div><div class="brand-sub">THE ELEMENTAL ADVENTURE</div></div>
+      </div>
+      <div class="stage-pill"><span>STAGE 08</span> &nbsp;·&nbsp; CHEMISTRY</div>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div><p class="eyebrow">Run curious. Think like a scientist.</p><h1 id="page-title">The great <span>lab escape.</span></h1></div>
+      <p class="intro-copy">Dash through the element lab, collect glowing atoms, and dodge runaway experiments. How far can your crew get?</p>
+    </section>
+
+    <section class="game-card" aria-label="Chemistry runner game">
+      <div class="hud" aria-live="polite">
+        <div class="stat"><div class="stat-label">Distance</div><div class="stat-value"><span id="score">0</span><small>m</small></div></div>
+        <div class="stat"><div class="stat-label">Atoms</div><div class="stat-value molecule-value"><span id="atoms">0</span><small>⚛</small></div></div>
+        <div class="stat"><div class="stat-label">Best run</div><div class="stat-value"><span id="best">0</span><small>m</small></div></div>
+        <div class="stat"><div class="stat-label">Lab suits</div><div class="stat-value hearts" id="hearts" aria-label="3 lives">♥ ♥ ♥</div></div>
+      </div>
+      <div class="progress-wrap"><span>Lab escape</span><div class="progress-track"><div class="progress-fill" id="progress"></div></div><span id="progress-label">0%</span></div>
+      <div class="arena">
+        <canvas id="game" width="960" height="430" role="img" aria-label="Three-lane chemistry lab runner game"></canvas>
+        <div class="overlay" id="overlay">
+          <div class="overlay-card">
+            <div class="overlay-icon" id="overlay-icon">🧪</div>
+            <h2 id="overlay-title">Ready, young scientist?</h2>
+            <p id="overlay-copy">Pick your lab buddy, then collect atoms and escape the experiment! Move between lanes, jump over spills, and slide under lasers.</p>
+            <button class="primary-btn" id="start-button" type="button">START THE RUN &nbsp; →</button>
+          </div>
+        </div>
+      </div>
+      <div class="game-footer">
+        <div class="chem-fact"><strong>LAB NOTE</strong><span id="fact">Collect a glowing atom to discover a chemistry fact!</span></div>
+        <button class="sound-btn" id="sound-button" type="button" aria-pressed="false" aria-label="Turn sound on">♫ Sound off</button>
+      </div>
+    </section>
+
+    <section class="below" aria-label="Choose a character and view controls">
+      <div class="support-card">
+        <div class="support-head"><h2>Choose your lab buddy</h2><span>Pick your favorite</span></div>
+        <div class="character-list" role="group" aria-label="Choose a character">
+          <button class="character" type="button" data-character="nova" aria-pressed="true"><span class="avatar">👩‍🔬</span>Nova</button>
+          <button class="character" type="button" data-character="leo" aria-pressed="false"><span class="avatar">👨‍🚀</span>Leo</button>
+          <button class="character" type="button" data-character="zuri" aria-pressed="false"><span class="avatar">🧑‍🔬</span>Zuri</button>
+          <button class="character" type="button" data-character="bot" aria-pressed="false"><span class="avatar">🤖</span>Byte</button>
+        </div>
+      </div>
+      <div class="support-card">
+        <div class="support-head"><h2>Controls</h2><span>Touch controls on mobile</span></div>
+        <div class="controls">
+          <div class="control-btn"><kbd>← →</kbd> Switch lanes</div>
+          <div class="control-btn"><kbd>SPACE</kbd> Jump</div>
+          <div class="control-btn"><kbd>↓</kbd> Slide</div>
+          <div class="control-btn"><kbd>P</kbd> Pause</div>
+        </div>
+        <div class="mobile-controls" aria-label="Touch game controls">
+          <button type="button" data-action="left" aria-label="Move left">←</button>
+          <button type="button" data-action="jump">↑ Jump</button>
+          <button type="button" data-action="slide">↓ Slide</button>
+          <button type="button" data-action="right" aria-label="Move right">→</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const W = 960, H = 430;
+      const scoreEl = document.getElementById("score");
+      const atomsEl = document.getElementById("atoms");
+      const bestEl = document.getElementById("best");
+      const heartsEl = document.getElementById("hearts");
+      const progressEl = document.getElementById("progress");
+      const progressLabel = document.getElementById("progress-label");
+      const overlay = document.getElementById("overlay");
+      const startButton = document.getElementById("start-button");
+      const factEl = document.getElementById("fact");
+      const soundButton = document.getElementById("sound-button");
+      const facts = [
+        "Water is made from two hydrogen atoms and one oxygen atom: H₂O.",
+        "Oxygen makes up about 21% of the air around us.",
+        "The tiny building blocks of matter are called atoms.",
+        "A chemical change can make a brand-new substance.",
+        "Iron is an element with the symbol Fe.",
+        "Acids turn blue litmus paper red."
+      ];
+      const characters = {
+        nova: { skin: "#e9a47e", hair: "#402849", suit: "#ed6ca7", visor: "#ffe0aa", icon: "👩‍🔬" },
+        leo: { skin: "#bd805f", hair: "#302b48", suit: "#5796ed", visor: "#c5eaff", icon: "👨‍🚀" },
+        zuri: { skin: "#684336", hair: "#241b2f", suit: "#a278f0", visor: "#d8c8ff", icon: "🧑‍🔬" },
+        bot: { skin: "#c2d5e7", hair: "#9cefd8", suit: "#43bbad", visor: "#83f1dc", icon: "🤖" }
+      };
+      const obstacles = [];
+      const particles = [];
+      let character = "nova", lane = 1, running = false, paused = false, ended = false;
+      let score = 0, atoms = 0, lives = 3, elapsed = 0, spawnIn = 0, invulnerable = 0;
+      let jumpTime = 0, slideTime = 0, worldTime = 0, lastTime = 0, audioOn = false, audioContext;
+      let best = 0;
+      try { best = Number(localStorage.getItem("atomRunBest")) || 0; } catch (error) { best = 0; }
+      bestEl.textContent = best;
+
+      function roundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+      }
+
+      function laneX(which, y) {
+        const depth = Math.max(0, Math.min(1, (y - 65) / 365));
+        return W / 2 + (which - 1) * (37 + depth * 139);
+      }
+
+      function drawBackground(dt) {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#192750"); sky.addColorStop(.55, "#273555"); sky.addColorStop(1, "#101a34");
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        for (let i = 0; i < 32; i++) {
+          const x = (i * 197 + 31) % W, y = 18 + (i * 53) % 172;
+          ctx.globalAlpha = .25 + (Math.sin(worldTime * 2 + i) + 1) * .17;
+          ctx.fillStyle = i % 4 === 0 ? "#7af2ce" : "#c2d6ff";
+          ctx.beginPath(); ctx.arc(x, y, i % 5 === 0 ? 2 : 1, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        // Lab windows and equipment frame the track.
+        ctx.fillStyle = "#182444";
+        ctx.fillRect(0, 126, 145, 182); ctx.fillRect(815, 126, 145, 182);
+        for (let i = 0; i < 4; i++) {
+          const y = 145 + i * 40;
+          ctx.fillStyle = i % 2 ? "#253c5c" : "#1d3150";
+          ctx.fillRect(14, y, 117, 29); ctx.fillRect(829, y, 117, 29);
+          ctx.fillStyle = i % 2 ? "rgba(120,243,206,.22)" : "rgba(124,155,255,.2)";
+          ctx.fillRect(23, y + 7, 17, 15); ctx.fillRect(53, y + 7, 24, 15); ctx.fillRect(90, y + 7, 30, 15);
+        }
+        ctx.fillStyle = "#1d2c49"; ctx.fillRect(0, 305, W, 125);
+        ctx.fillStyle = "#202d48";
+        ctx.beginPath(); ctx.moveTo(270, 77); ctx.lineTo(690, 77); ctx.lineTo(900, 430); ctx.lineTo(60, 430); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#293650";
+        ctx.beginPath(); ctx.moveTo(308, 83); ctx.lineTo(652, 83); ctx.lineTo(814, 430); ctx.lineTo(146, 430); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(180,204,255,.16)"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(270, 78); ctx.lineTo(60, 430); ctx.moveTo(690, 78); ctx.lineTo(900, 430); ctx.stroke();
+        for (const boundary of [-.5, .5]) {
+          const top = W / 2 + boundary * 37, bottom = W / 2 + boundary * 176;
+          ctx.strokeStyle = "rgba(166,195,255,.16)"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(top, 83); ctx.lineTo(bottom, 430); ctx.stroke();
+        }
+        // Moving floor markers give the track a sense of speed.
+        const offset = (worldTime * (running && !paused ? 175 : 35)) % 82;
+        for (let y = 105 + offset; y < H; y += 82) {
+          const depth = (y - 65) / 365;
+          const width = 2 + depth * 5;
+          ctx.fillStyle = "rgba(120,243,206,.14)";
+          for (const x of [laneX(0, y), laneX(2, y)]) ctx.fillRect(x - width / 2, y, width, 16 + depth * 12);
+        }
+        // Glass flasks on the lab benches.
+        drawFlask(71, 258, .75, "#a078f0"); drawFlask(889, 258, .75, "#78efc8");
+      }
+
+      function drawFlask(x, y, scale, color) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+        ctx.fillStyle = "rgba(220,238,255,.55)"; ctx.fillRect(-6, -23, 12, 12);
+        ctx.beginPath(); ctx.moveTo(-6, -12); ctx.lineTo(-18, 12); ctx.quadraticCurveTo(-20, 20, -11, 21);
+        ctx.lineTo(11, 21); ctx.quadraticCurveTo(20, 20, 18, 12); ctx.lineTo(6, -12); ctx.closePath();
+        ctx.fillStyle = "rgba(194,218,255,.18)"; ctx.fill(); ctx.strokeStyle = "rgba(220,238,255,.65)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(0, 13, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawRunner() {
+        const x = laneX(lane, 350);
+        const jump = jumpTime > 0 ? Math.sin((1 - jumpTime / .72) * Math.PI) * 92 : 0;
+        const slide = slideTime > 0;
+        const bob = running && !paused && !slide && jumpTime <= 0 ? Math.sin(worldTime * 17) * 3 : 0;
+        const y = 352 - jump - bob;
+        const suit = characters[character];
+        ctx.save();
+        ctx.translate(x, y);
+        if (invulnerable > 0 && Math.floor(worldTime * 13) % 2 === 0) ctx.globalAlpha = .42;
+        ctx.fillStyle = "rgba(5,9,23,.4)";
+        ctx.beginPath(); ctx.ellipse(0, 8 + jump, slide ? 35 : 23, 8, 0, 0, Math.PI * 2); ctx.fill();
+        if (slide) {
+          ctx.rotate(-.08);
+          ctx.fillStyle = suit.suit; roundedRect(-32, -31, 57, 25, 12); ctx.fill();
+          ctx.fillStyle = suit.visor; roundedRect(12, -32, 24, 21, 10); ctx.fill();
+          ctx.fillStyle = "#23304b"; roundedRect(15, -28, 17, 9, 5); ctx.fill();
+          ctx.fillStyle = "#e7f2ff"; roundedRect(-24, -9, 22, 7, 4); ctx.fill();
+        } else {
+          ctx.strokeStyle = suit.suit; ctx.lineWidth = 10; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(-9, -35); ctx.lineTo(-15, -10); ctx.moveTo(10, -35); ctx.lineTo(17, -10); ctx.stroke();
+          ctx.fillStyle = "#e9efff";
+          const run = running && jumpTime <= 0 ? Math.sin(worldTime * 17) * 8 : 0;
+          ctx.beginPath(); ctx.moveTo(-7, -13); ctx.lineTo(-8 + run, 1); ctx.lineTo(-18 + run, 5);
+          ctx.lineTo(-17 + run, 10); ctx.lineTo(-3 + run, 8); ctx.lineTo(1, -8); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(5, -13); ctx.lineTo(8 - run, 1); ctx.lineTo(17 - run, 5);
+          ctx.lineTo(17 - run, 10); ctx.lineTo(3 - run, 8); ctx.lineTo(-1, -8); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = suit.suit; roundedRect(-15, -50, 30, 38, 11); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,.32)"; roundedRect(-5, -44, 10, 23, 5); ctx.fill();
+          ctx.fillStyle = suit.skin; ctx.beginPath(); ctx.arc(0, -60, 15, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = suit.hair; ctx.beginPath(); ctx.arc(0, -65, 15, Math.PI, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = suit.visor; roundedRect(-12, -62, 24, 11, 6); ctx.fill();
+          ctx.fillStyle = "#25314c"; roundedRect(-9, -60, 18, 6, 4); ctx.fill();
+          if (character === "bot") {
+            ctx.fillStyle = suit.visor; ctx.fillRect(-19, -62, 5, 13); ctx.fillRect(14, -62, 5, 13);
+            ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-4, -57, 1.5, 0, 7); ctx.arc(4, -57, 1.5, 0, 7); ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawObject(item) {
+        const y = item.y, x = laneX(item.lane, y), scale = .38 + (y / H) * .85;
+        ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+        if (item.kind === "atom") {
+          ctx.shadowColor = "#7af2ce"; ctx.shadowBlur = 18;
+          ctx.strokeStyle = "#8ff9d3"; ctx.lineWidth = 3;
+          for (let i = 0; i < 3; i++) {
+            ctx.save(); ctx.rotate(i * Math.PI / 3);
+            ctx.beginPath(); ctx.ellipse(0, 0, 18, 8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+          }
+          ctx.fillStyle = "#fff3a4"; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+        } else if (item.kind === "flask") {
+          ctx.fillStyle = "#c8d8ec"; roundedRect(-8, -31, 16, 16, 4); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-8, -16); ctx.lineTo(-25, 17); ctx.quadraticCurveTo(-28, 25, -17, 27);
+          ctx.lineTo(17, 27); ctx.quadraticCurveTo(28, 25, 25, 17); ctx.lineTo(8, -16); ctx.closePath();
+          ctx.fillStyle = "#f4f4ff"; ctx.fill();
+          ctx.fillStyle = "#ff758d"; ctx.beginPath(); ctx.ellipse(0, 19, 19, 6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(-14, 2, 4, 11);
+        } else if (item.kind === "laser") {
+          ctx.shadowColor = "#ff5cb1"; ctx.shadowBlur = 15; ctx.fillStyle = "#ff73ae";
+          roundedRect(-37, -5, 74, 10, 5); ctx.fill(); ctx.shadowBlur = 0;
+          ctx.fillStyle = "#d9e7ff"; roundedRect(-43, -15, 9, 30, 3); ctx.fill(); roundedRect(34, -15, 9, 30, 3); ctx.fill();
+        } else {
+          ctx.fillStyle = "#d89047"; roundedRect(-25, -22, 50, 44, 8); ctx.fill();
+          ctx.strokeStyle = "#ffd081"; ctx.lineWidth = 4; ctx.strokeRect(-18, -15, 36, 30);
+          ctx.fillStyle = "#ffe6b5"; ctx.font = "bold 18px system-ui"; ctx.textAlign = "center"; ctx.fillText("!", 0, 7);
+        }
+        ctx.restore();
+      }
+
+      function drawParticles(dt) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 75 * dt;
+          if (p.life <= 0) { particles.splice(i, 1); continue; }
+          ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function burst(x, y, color) {
+        for (let i = 0; i < 13; i++) {
+          const angle = Math.random() * Math.PI * 2, speed = 35 + Math.random() * 105;
+          particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: .55 + Math.random() * .45, size: 2 + Math.random() * 3, color });
+        }
+      }
+
+      function render(dt) {
+        ctx.clearRect(0, 0, W, H);
+        drawBackground(dt);
+        for (const item of obstacles) drawObject(item);
+        drawRunner();
+        drawParticles(dt);
+        if (paused && !overlay.hidden) return;
+      }
+
+      function updateHud() {
+        scoreEl.textContent = Math.floor(score);
+        atomsEl.textContent = atoms;
+        heartsEl.textContent = lives > 0 ? "♥ ".repeat(lives).trim() : "—";
+        heartsEl.setAttribute("aria-label", lives + (lives === 1 ? " life" : " lives"));
+        const percent = Math.min(100, Math.floor(score / 5));
+        progressEl.style.width = percent + "%";
+        progressLabel.textContent = percent + "%";
+      }
+
+      function sound(frequency, duration = .09) {
+        if (!audioOn) return;
+        try {
+          audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioContext.createOscillator(), gain = audioContext.createGain();
+          osc.type = "sine"; osc.frequency.value = frequency; gain.gain.value = .045;
+          gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
+          osc.connect(gain); gain.connect(audioContext.destination); osc.start(); osc.stop(audioContext.currentTime + duration);
+        } catch (error) { audioOn = false; soundButton.textContent = "♫ Sound off"; }
+      }
+
+      function startGame() {
+        lane = 1; score = 0; atoms = 0; lives = 3; elapsed = 0; spawnIn = .65; invulnerable = 0;
+        jumpTime = 0; slideTime = 0; obstacles.length = 0; particles.length = 0;
+        running = true; paused = false; ended = false; overlay.hidden = true;
+        updateHud(); lastTime = performance.now();
+      }
+
+      function showOverlay(icon, title, copy, button) {
+        document.getElementById("overlay-icon").textContent = icon;
+        document.getElementById("overlay-title").textContent = title;
+        document.getElementById("overlay-copy").textContent = copy;
+        startButton.textContent = button;
+        overlay.hidden = false;
+      }
+
+      function gameOver() {
+        running = false; ended = true;
+        const finalScore = Math.floor(score);
+        if (finalScore > best) {
+          best = finalScore; bestEl.textContent = best;
+          try { localStorage.setItem("atomRunBest", String(best)); } catch (error) { /* Best score remains available for this visit. */ }
+        }
+        showOverlay("🧬", "Nice run, scientist!", "You escaped " + finalScore + " metres and collected " + atoms + " atoms. Ready to beat your best?", "RUN IT BACK  ↻");
+      }
+
+      function move(direction) {
+        if (!running || paused) return;
+        lane = Math.max(0, Math.min(2, lane + direction));
+        sound(260 + lane * 55, .045);
+      }
+      function jump() {
+        if (running && !paused && jumpTime <= 0 && slideTime <= 0) { jumpTime = .72; sound(510, .08); }
+      }
+      function slide() {
+        if (running && !paused && slideTime <= 0 && jumpTime <= 0) { slideTime = .62; sound(200, .07); }
+      }
+      function togglePause() {
+        if (!running) return;
+        paused = !paused;
+        if (paused) showOverlay("⏸️", "Run on pause", "Take a breather. Your lab escape will be right here when you’re ready.", "KEEP RUNNING  →");
+        else { overlay.hidden = true; lastTime = performance.now(); }
+      }
+
+      function spawn() {
+        const lanePick = Math.floor(Math.random() * 3);
+        const roll = Math.random();
+        const kind = roll < .33 ? "flask" : roll < .58 ? "laser" : "crate";
+        obstacles.push({ kind, lane: lanePick, y: 82 });
+        if (Math.random() < .83) {
+          const atomLane = Math.random() < .55 ? lanePick : Math.floor(Math.random() * 3);
+          const count = 2 + Math.floor(Math.random() * 3);
+          for (let i = 0; i < count; i++) obstacles.push({ kind: "atom", lane: atomLane, y: 48 - i * 49 });
+        }
+      }
+
+      function collision(item) {
+        const y = item.y;
+        if (item.lane !== lane || y < 321 || y > 378) return;
+        if (item.kind === "atom") {
+          item.hit = true; atoms++; burst(laneX(lane, 350), 315, "#85f5d2");
+          factEl.textContent = facts[(atoms - 1) % facts.length]; sound(680 + (atoms % 4) * 90, .14);
+          return;
+        }
+        if (invulnerable > 0 || item.hit) return;
+        const escaped = (item.kind === "flask" && jumpTime > .18) || (item.kind === "laser" && slideTime > .12);
+        if (escaped) return;
+        item.hit = true; lives--; invulnerable = 1.05; burst(laneX(lane, 350), 338, "#ff88a8"); sound(115, .2);
+        if (lives <= 0) gameOver();
+      }
+
+      function tick(now) {
+        const dt = Math.min(.035, Math.max(0, (now - (lastTime || now)) / 1000));
+        lastTime = now; worldTime += dt;
+        if (running && !paused) {
+          elapsed += dt;
+          score += dt * (10 + Math.min(8, elapsed * .12));
+          spawnIn -= dt;
+          if (spawnIn <= 0) { spawn(); spawnIn = Math.max(.72, 1.22 - elapsed * .006) + Math.random() * .35; }
+          const speed = 180 + Math.min(180, elapsed * 3.2);
+          for (let i = obstacles.length - 1; i >= 0; i--) {
+            const item = obstacles[i]; item.y += speed * dt;
+            collision(item);
+            if (item.y > H + 36 || item.hit) obstacles.splice(i, 1);
+          }
+          if (jumpTime > 0) jumpTime = Math.max(0, jumpTime - dt);
+          if (slideTime > 0) slideTime = Math.max(0, slideTime - dt);
+          if (invulnerable > 0) invulnerable = Math.max(0, invulnerable - dt);
+          updateHud();
+        }
+        render(dt);
+        requestAnimationFrame(tick);
+      }
+
+      startButton.addEventListener("click", () => {
+        if (paused) { paused = false; overlay.hidden = true; lastTime = performance.now(); }
+        else startGame();
+      });
+      document.querySelectorAll(".character").forEach(button => button.addEventListener("click", () => {
+        if (running) return;
+        character = button.dataset.character;
+        document.querySelectorAll(".character").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+        render(0);
+      }));
+      document.addEventListener("keydown", event => {
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(event.key)) event.preventDefault();
+        if (event.repeat) return;
+        if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") move(-1);
+        else if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") move(1);
+        else if (event.key === "ArrowUp" || event.key === " ") jump();
+        else if (event.key === "ArrowDown") slide();
+        else if (event.key.toLowerCase() === "p" || event.key === "Escape") togglePause();
+        else if (event.key === "Enter" && !running && !paused) startGame();
+      });
+      document.querySelectorAll(".mobile-controls button").forEach(button => {
+        button.addEventListener("pointerdown", event => {
+          event.preventDefault();
+          const action = button.dataset.action;
+          if (action === "left") move(-1);
+          else if (action === "right") move(1);
+          else if (action === "jump") jump();
+          else if (action === "slide") slide();
+        });
+      });
+      soundButton.addEventListener("click", () => {
+        audioOn = !audioOn;
+        soundButton.textContent = audioOn ? "♫ Sound on" : "♫ Sound off";
+        soundButton.setAttribute("aria-pressed", String(audioOn));
+        sound(540, .12);
+      });
+      let touchStartX = 0, touchStartY = 0;
+      canvas.addEventListener("touchstart", event => {
+        const touch = event.changedTouches[0]; touchStartX = touch.clientX; touchStartY = touch.clientY;
+      }, { passive: true });
+      canvas.addEventListener("touchend", event => {
+        if (!running || paused) return;
+        const touch = event.changedTouches[0], dx = touch.clientX - touchStartX, dy = touch.clientY - touchStartY;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) jump();
+        else if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1);
+        else if (dy < 0) jump();
+        else slide();
+      }, { passive: true });
+      render(0);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
